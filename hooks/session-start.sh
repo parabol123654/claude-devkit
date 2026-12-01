@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # devkit SessionStart hook.
-# 1. Injects the core engineering principles (CLAUDE.md at the plugin root) so they
-#    apply even when the host project has no CLAUDE.md of its own.
+# 1. Injects a short brief of the core engineering principles (hooks/principles-brief.md)
+#    so they apply even when the host project has no CLAUDE.md of its own.
 # 2. If the project has tasks/plan.md or tasks/todo.md, re-injects the plan's Goal /
 #    Next Step and the unchecked tasks, so work resumes after /clear or compaction.
+#    Both are capped so the context stays under the 10,000-character additionalContext limit.
 # Pure bash: no jq, python, cat or dirname. A SessionStart hook can run with an empty
 # PATH (anthropics/claude-code#43127), so every fork is avoided on purpose.
 set -uo pipefail
@@ -12,7 +13,7 @@ case "$0" in
   */*|*\\*) SCRIPT_DIR="${0%[/\\]*}" ;;
   *) SCRIPT_DIR="." ;;
 esac
-PRINCIPLES="${SCRIPT_DIR}/../CLAUDE.md"
+PRINCIPLES="${SCRIPT_DIR}/principles-brief.md"
 
 read_file() {               # read_file <path> -> sets REPLY_CONTENT
   REPLY_CONTENT=""
@@ -33,24 +34,37 @@ CTX="devkit loaded. The engineering principles below apply to every task in this
 if read_file "$PRINCIPLES"; then
   CTX="$CTX"$'\n\n'"$REPLY_CONTENT"
 else
-  CTX="$CTX"$'\n\n'"devkit: CLAUDE.md not found at ${PRINCIPLES}; principles not loaded."
+  CTX="$CTX"$'\n\n'"devkit: principles-brief.md not found at ${PRINCIPLES}; principles not loaded."
 fi
 
-# Plan recovery. Bounded: first 40 lines of plan.md, every unchecked todo line.
+# Plan recovery. Budgets are checked before appending; a line that would exceed the
+# character budget is dropped and ends the section (no mid-line cuts).
 PLAN_CTX=""
 if [ -r tasks/plan.md ]; then
   n=0; head=""
-  while IFS= read -r line || [ -n "$line" ]; do
-    head="$head$line"$'\n'; n=$((n+1)); [ "$n" -ge 40 ] && break
+  while [ "$n" -lt 40 ] && { IFS= read -r line || [ -n "$line" ]; }; do
+    [ $(( ${#head} + ${#line} + 1 )) -gt 3000 ] && break
+    head="$head$line"$'\n'; n=$((n+1))
   done < tasks/plan.md
   PLAN_CTX="$PLAN_CTX"$'\n'"--- tasks/plan.md (first ${n} lines) ---"$'\n'"$head"
 fi
 if [ -r tasks/todo.md ]; then
-  open=""; count=0
+  open=""; count=0; shown=0; full=0
   while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in *"- [ ]"*) open="$open$line"$'\n'; count=$((count+1));; esac
+    case "$line" in *"- [ ]"*)
+      count=$((count+1))
+      # Once a budget is hit, only count: keeps the loop linear in the file size.
+      if [ "$full" -eq 0 ]; then
+        if [ "$shown" -ge 30 ] || [ $(( ${#open} + ${#line} + 1 )) -gt 2000 ]; then
+          full=1
+        else
+          open="$open$line"$'\n'; shown=$((shown+1))
+        fi
+      fi;;
+    esac
   done < tasks/todo.md
   if [ "$count" -gt 0 ]; then
+    [ "$count" -gt "$shown" ] && open="$open… $((count - shown)) more unchecked in tasks/todo.md"$'\n'
     PLAN_CTX="$PLAN_CTX"$'\n'"--- tasks/todo.md: ${count} unchecked task(s) ---"$'\n'"$open"
   fi
 fi

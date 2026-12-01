@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Fixed
 - Skills and agents now find `references/` when the plugin is installed into another repo, via `${CLAUDE_PLUGIN_ROOT}/references/`.
+- The SessionStart hook injects a short principles brief and caps the plan and todo sections, so its context stays under the 10,000-character limit and a large `todo.md` no longer times it out.
 
 ## [1.2.0] - 2026-12-01
 

@@ -1,7 +1,7 @@
 # Todo: claude-devkit fixes D1-D5
 
 - [x] Task 1: plugin-root reference paths (D2) (tests: python3 scripts/validate.py → OK: 14 skills, 12 commands, 4 agents, hooks tested.; claude plugin validate . → Validation passed with warnings)
-- [ ] Task 2: bounded SessionStart context (D1)
+- [x] Task 2: bounded SessionStart context (D1) (tests: python3 scripts/validate.py → OK: 14 skills, 12 commands, 4 agents, hooks tested.; claude plugin validate . → Validation passed with warnings)
 - [ ] Task 3: robust plan and todo reading in session-start and stop-check (D3.1, D3.2)
 - [ ] Task 4: block-no-verify matches only the command (D3.3)
 - [ ] Task 5: check_references validates agents, skills and reference paths (D4.1)

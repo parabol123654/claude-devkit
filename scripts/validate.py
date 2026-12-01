@@ -137,6 +137,40 @@ def check_hooks():
         if "2 unchecked" not in r.stdout or r.returncode != 0:
             error(f"stop-check.sh: expected an advisory message, got {r.stdout!r} (exit {r.returncode})")
 
+        # D1: a huge plan and todo must stay under the 10,000-character additionalContext cap
+        # Long plan lines hit the plan char cap; short todo lines hit the 30-line todo cap.
+        (tasks / "plan.md").write_text(("x" * 299 + "\n") * 100)
+        (tasks / "todo.md").write_text("".join(f"- [ ] task {i}\n" for i in range(1, 5001)))
+        r = run_hook("session-start.sh", cwd=tmp)
+        try:
+            ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+            if len(ctx) >= 9500 or "more unchecked" not in ctx or "- [ ] task 1\n" not in ctx:
+                error(f"session-start.sh: unbounded context ({len(ctx)} chars) or missing todo summary")
+            if "- [ ] task 31\n" in ctx:
+                error("session-start.sh: todo section exceeds 30 lines")
+        except (ValueError, KeyError):
+            error("session-start.sh: invalid JSON with a large plan")
+
+        # Short plan lines hit the 40-line plan cap; long todo lines hit the todo char cap.
+        (tasks / "plan.md").write_text("".join(f"plan line {i}\n" for i in range(1, 101)))
+        (tasks / "todo.md").write_text("".join(f"- [ ] task {i} {'y' * 200}\n" for i in range(1, 5001)))
+        r = run_hook("session-start.sh", cwd=tmp)
+        try:
+            ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+            if "plan line 40\n" not in ctx or "plan line 41\n" in ctx:
+                error("session-start.sh: plan section not capped at 40 lines")
+            if "- [ ] task 1 " not in ctx or "- [ ] task 10 " in ctx:
+                error("session-start.sh: todo section not capped at 2,000 characters")
+        except (ValueError, KeyError):
+            error("session-start.sh: invalid JSON with long todo lines")
+
+    brief = (ROOT / "hooks" / "principles-brief.md").read_text() if (ROOT / "hooks" / "principles-brief.md").exists() else ""
+    if len(brief) > 1500:
+        error(f"hooks/principles-brief.md: {len(brief)} characters, limit 1500")
+    for heading in re.findall(r"^## \d+\. .+$", (ROOT / "CLAUDE.md").read_text(), re.M):
+        if heading not in brief:
+            error(f"hooks/principles-brief.md: missing CLAUDE.md heading {heading!r}")
+
     blocked = [
         "git commit --no-verify -m x",
         "git commit -n -m x",

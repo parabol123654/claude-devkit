@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 2: bounded SessionStart context (D1).
+Task 3: robust plan and todo reading in session-start and stop-check (D3.1, D3.2).
 
 ## Architecture decisions
 
@@ -25,6 +25,8 @@ Ruling: D3 is split into Tasks 3-4, D4 into Tasks 5-7 and D5 into Tasks 8-11. �
 Ruling: `build` (118 + 44 lines) also exceeds 150 lines after the merge, not only `ship` as the spec says. Its `## Subagent execution` section moves to `references/build-subagents.md`. — It applies the spec's own overflow rule. — Cost if wrong: one extra reference file.
 Ruling: `CONTRIBUTING.md:43-44` ("tells the agent which skill to invoke", "Orchestration belongs in commands") is updated in Task 11. — After D5 it would contradict the repo. — Cost if wrong: a docs line to revert.
 Ruling: the core.hooksPath key comparison is case-insensitive (`${t,,}`). — Git config keys are case-insensitive, so `core.hookspath` bypasses an exact match. — Cost if wrong: none; it only blocks more bypasses.
+Ruling: Task 2 also points `skills/principles/SKILL.md` at `${CLAUDE_PLUGIN_ROOT}/CLAUDE.md`. — The brief now sends Claude to that skill for the full rules, and the old "repo-root CLAUDE.md" means the host's file once installed. — Cost if wrong: a one-line revert.
+Ruling: Task 2 also updates README.md:125 and CONTRIBUTING.md:17. — After D1, CLAUDE.md is no longer the injected text, so the brief must be kept in step. — Cost if wrong: a docs revert.
 
 ## Tasks
 

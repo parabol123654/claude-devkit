@@ -14,7 +14,7 @@ Thanks for helping. This project stays useful by staying small, so the bar for n
 ## Layout
 
 ```
-CLAUDE.md, AGENTS.md   always-on principles (AGENTS.md is a byte-for-byte copy)
+CLAUDE.md, AGENTS.md   full principles (AGENTS.md is a byte-for-byte copy); keep hooks/principles-brief.md in step
 skills/<name>/SKILL.md one workflow per directory
 commands/<name>.md     slash command entry points, /devkit:<name>
 agents/<name>.md       subagent personas
