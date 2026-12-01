@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 1: rewrite the four relative `references/` paths to `${CLAUDE_PLUGIN_ROOT}/references/`.
+Task 2: bounded SessionStart context (D1).
 
 ## Architecture decisions
 

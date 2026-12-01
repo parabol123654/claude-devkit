@@ -4,6 +4,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+- Skills and agents now find `references/` when the plugin is installed into another repo, via `${CLAUDE_PLUGIN_ROOT}/references/`.
+
 ## [1.2.0] - 2026-12-01
 
 First public release.

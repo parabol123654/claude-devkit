@@ -22,7 +22,7 @@ Deploy safely: reversible, observable, incremental. Every launch has a rollback 
 
 **Documentation:** README setup changes; API docs; changelog entry; architectural decisions recorded.
 
-Then the project-wide bar in `references/definition-of-done.md`.
+Then the project-wide bar in `${CLAUDE_PLUGIN_ROOT}/references/definition-of-done.md`.
 
 ## Feature flags
 

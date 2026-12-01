@@ -52,4 +52,4 @@ Multiple skills can apply in sequence. A full feature: `spec → plan → design
 
 ## Definition of Done
 
-Every change clears the standing bar in `references/definition-of-done.md` before it counts as done: acceptance criteria met, verified at runtime, tests that fail without the change, no regressions, no dead code or debug output, scoped to the task, docs updated where behavior is public.
+Every change clears the standing bar in `${CLAUDE_PLUGIN_ROOT}/references/definition-of-done.md` before it counts as done: acceptance criteria met, verified at runtime, tests that fail without the change, no regressions, no dead code or debug output, scoped to the task, docs updated where behavior is public.
