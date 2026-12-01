@@ -31,6 +31,7 @@ Ruling: Task 3 also tightens Task 2's plan-cap test. — Review found a 3,300-ch
 Ruling: Task 6 adds `--diff-filter=d` to the spec's file-name check line. — Without it, a staged `git rm --cached .env` is listed and the agent is told to unstage the removal. — Cost if wrong: deleted secret files are not re-listed, which was never the intent.
 Ruling: Task 7 also adds --config-env to the README hook row. — Task 4's hook blocks it and its review found the row incomplete. — Cost if wrong: none; docs only.
 Ruling: README.md:127 drops the plan's sentence "Other skills spawn the devkit agent." — Review showed design-review spawns the bare name, so a project agent of the same name wins. — Cost if wrong: none; it removes a false claim.
+Ruling: a follow-up commit on the D4 branch blocks git --config-env core.hooksPath=X (space form). — Found in Task 7's review; a Task 4 gap. — Cost if wrong: none; it only blocks a bypass.
 
 ## Tasks
 

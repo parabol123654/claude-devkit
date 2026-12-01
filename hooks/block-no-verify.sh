@@ -66,9 +66,9 @@ for ((i = 0; i < n; i++)); do
   j=$((i + 1))
   while ((j < n)) && [[ ${t[j]} == -* ]]; do
     case "${t[j]}" in
-      -c|-C|--git-dir|--work-tree|--namespace)
+      -c|-C|--git-dir|--work-tree|--namespace|--config-env)
         x=${t[j + 1]-}
-        [[ ${t[j]} == -c && $x == $hp=* ]] && block "core.hooksPath override"
+        [[ (${t[j]} == -c || ${t[j]} == --config-env) && $x == $hp=* ]] && block "core.hooksPath override"
         j=$((j + 2)) ;;
       *)
         [[ ${t[j]} == --config-env=$hp=* ]] && block "core.hooksPath override"

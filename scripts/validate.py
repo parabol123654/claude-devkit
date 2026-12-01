@@ -302,6 +302,7 @@ def check_hooks():
         "echo $(git commit -n -m x)",
         "git --git-dir .git commit -n -m x",
         "git --config-env=core.hooksPath=X commit -m x",
+        "git --config-env core.hooksPath=X commit -m x",
         'git config "core.hooksPath" /dev/null',
         "git commit -m x -n; echo hi",
         "git commit -m x \\\n-n",

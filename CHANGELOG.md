@@ -11,6 +11,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - The block-no-verify hook inspects only the Bash command, not the cwd or description, so harmless commands that mention `--no-verify` or `core.hooksPath` run. It now also blocks `git commit -nm`, a trailing `-n`, and `git config core.hooksPath <value>`.
 - The commit secret scan also catches private keys and AWS, GitHub, OpenAI-style `sk-` and Slack tokens without flagging words like `task-1`, flags staged `.env`, `.pem` and `.key` files, and `validate.py` keeps the pattern identical in `commands/commit.md` and the commit skill.
 - `/devkit:ship` now says how a project agent replaces a devkit persona: it uses `.claude/agents/<name>.md` when that file exists, otherwise `devkit:<name>`. The README no longer claims a same-named file overrides devkit agents everywhere, and its hook row lists `--config-env=core.hooksPath`.
+- The block-no-verify hook also blocks `git --config-env core.hooksPath=<var>`, the space-separated form git accepts.
 
 ## [1.2.0] - 2026-12-01
 
