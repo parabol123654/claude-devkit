@@ -65,15 +65,60 @@ def check_commands_and_agents():
             error(f"agents/{md.name}: missing description")
 
 
-def check_references():
-    """Every /devkit:<x> mentioned anywhere must be a command; every `agent` named in a command must exist."""
-    commands = {p.stem for p in (ROOT / "commands").glob("*.md")}
-    for path in ROOT.rglob("*"):
+def check_references(root=ROOT):
+    """Every /devkit:<x> mentioned anywhere must be a command; every agent, skill and references/ path named
+    in commands, skills and agents must exist."""
+    commands = {p.stem for p in (root / "commands").glob("*.md")}
+    for path in root.rglob("*"):
         if path.is_dir() or ".git" in path.parts or path.suffix not in {".md", ".sh", ".json"}:
             continue
         for name in set(re.findall(r"/devkit:([a-z][a-z-]*)", path.read_text(encoding="utf-8"))):
             if name not in commands:
-                error(f"{path.relative_to(ROOT)}: mentions /devkit:{name}, but commands/{name}.md does not exist")
+                error(f"{path.relative_to(root)}: mentions /devkit:{name}, but commands/{name}.md does not exist")
+
+    for path in sorted([*(root / "commands").glob("*.md"), *(root / "skills").glob("*/SKILL.md")]):
+        rel, text = path.relative_to(root), path.read_text(encoding="utf-8")
+        agents = set(re.findall(r"`(?:devkit:)?([a-z][a-z-]*)`\s+(?:sub)?agent", text))
+        if "ship" in (path.stem, path.parent.name):
+            agents |= set(re.findall(r"^\d+\. `([a-z][a-z-]*)`", text, re.M))
+        for name in sorted(agents):
+            if not (root / "agents" / f"{name}.md").is_file():
+                error(f"{rel}: names the `{name}` agent, but agents/{name}.md does not exist")
+        for name in sorted(set(re.findall(r"Invoke the `([^`]+)` skill", text))):
+            if not (root / "skills" / name / "SKILL.md").is_file():
+                error(f"{rel}: invokes the `{name}` skill, but skills/{name}/SKILL.md does not exist")
+
+    # D2 guard: a bare references/ path resolves against the host repo, not the plugin, once installed.
+    for path in sorted(p for d in ("skills", "agents", "commands") for p in (root / d).rglob("*.md")):
+        rel, text = path.relative_to(root), path.read_text(encoding="utf-8")
+        for name in sorted(set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/references/([\w./-]*\w)", text))):
+            if not (root / "references" / name).is_file():
+                error(f"{rel}: points at references/{name}, which does not exist")
+        if re.search(r"(?<!\$\{CLAUDE_PLUGIN_ROOT\}/)references/", text):
+            error(f"{rel}: uses references/ without the ${{CLAUDE_PLUGIN_ROOT}}/ prefix")
+
+
+def check_references_selftest():
+    """check_references must catch one broken case of each kind in a throwaway tree."""
+    before = len(errors)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for d in ("commands", "agents", "references/sub", "skills/s", "skills/ship"):
+            (root / d).mkdir(parents=True)
+        (root / "references" / "sub" / "ok.md").write_text("fine\n")
+        (root / "commands" / "c.md").write_text(
+            "Run the `ghost` subagent.\nSpawn the `devkit:spectre` agent.\nInvoke the `nope` skill.\n"
+        )
+        (root / "skills" / "ship" / "SKILL.md").write_text("1. `phantom` reviews the change.\n")
+        (root / "skills" / "s" / "SKILL.md").write_text(
+            "See `${CLAUDE_PLUGIN_ROOT}/references/missing.md` and `references/bare.md`.\n"
+            "Read ${CLAUDE_PLUGIN_ROOT}/references/sub/ok.md.\n"  # valid: subfolder plus trailing period
+        )
+        check_references(root)
+    found = errors[before:]
+    del errors[before:]
+    if len(found) != 6:
+        error(f"check_references selftest: expected 6 errors, got {len(found)}: {found}")
 
 
 def check_manifests():
@@ -270,6 +315,7 @@ def main():
     check_skills()
     check_commands_and_agents()
     check_references()
+    check_references_selftest()
     check_manifests()
     check_principles_copy()
     check_hooks()

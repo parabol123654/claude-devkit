@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 5: check_references validates agents, skills and reference paths (D4.1).
+Task 6: tighter secret scan, kept identical in both places (D4.2).
 
 ## Architecture decisions
 
