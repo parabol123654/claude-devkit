@@ -57,3 +57,10 @@ Zero findings is valid: "Ready. Paraphrase above."
 The author (the main session) handles each finding: **fix** (propose the exact replacement text), **contest** (cite a file and symbol, or a recorded decision, that the reviewer could have read; "this was intentional" is not evidence), **escalate** (the evidence is outside what the reviewer could see; the user decides), **decline** (a Nit; record it). Never contest a comprehension gap and never change a severity: you wrote the document under review.
 
 Apply the fixes, then ask the user to approve the revised document. Blockers unresolved means no `build`.
+
+## When invoked as /devkit:design-review
+
+Documents: $ARGUMENTS (default: `SPEC.md` and `tasks/plan.md`, whichever exist).
+
+1. Spawn the `design-reviewer` agent with the document path(s), read-only repo access, and no conversation history. Wait for its report; you own collecting it.
+2. Triage each finding as in Author triage above, apply the fixes, show the user the findings and what you did with each, and ask for approval of the revised document.

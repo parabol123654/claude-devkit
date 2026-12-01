@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 8: merge commands into skills, batch 1 (D5 expand).
+Task 9: merge commands into skills, batch 2 (D5 expand).
 
 ## Architecture decisions
 
@@ -147,8 +147,8 @@ Ruling: a follow-up commit on the D4 branch blocks git --config-env core.hooksPa
 **Description:** For `audit`, `commit`, `compound`, `debt`, `design-review`: append to `skills/<x>/SKILL.md` a final section `## When invoked as /devkit:<x>` holding the command body without its frontmatter and without the ``Invoke the `<x>` skill`` sentence. Drop a sentence only if the skill already states the same instruction. Keep `$ARGUMENTS` lines as written. Commands stay in place in this task, and since commands win, behaviour is unchanged.
 
 **Acceptance criteria:**
-- [ ] Each of the five skills holds its command's unique instructions. `wc -l` ≤ 150 each, or the task stops and reports.
-- [ ] Task 6's `check_secret_scan()` still passes: `skills/commit/SKILL.md` keeps exactly one copy of the pattern.
+- [x] Each of the five skills holds its command's unique instructions. `wc -l` ≤ 150 each, or the task stops and reports.
+- [x] Task 6's `check_secret_scan()` still passes: `skills/commit/SKILL.md` keeps exactly one copy of the pattern.
 
 **Dependencies:** Task 7. **Branch:** `fix/d5-merge-commands-into-skills`.
 **Files:** skills/{audit,commit,compound,debt,design-review}/SKILL.md (Modify). **Scope:** M. No test (text move).
