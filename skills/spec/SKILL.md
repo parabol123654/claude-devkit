@@ -160,3 +160,15 @@ Mid-build ideas go under **Non-goals / deferred**, not into the current spec. Re
 - [ ] Boundaries (Always / Ask first / Never) defined; deferred ideas captured
 - [ ] Builder check run; its "theirs" questions are in Open questions
 - [ ] The spec is saved in the repo and the human approved it in a later turn
+
+## When invoked as /devkit:spec
+
+First check whether `SPEC.md` (or `spec/`) already exists; that decides the flow.
+
+**New spec** (none exists, or the request is unrelated): understand what the user wants. Ask about the objective and users, core features and acceptance criteria, stack and constraints, and boundaries (always / ask first / never), following Process steps 1-3; for a bundled request, do the Scope check for big requests first.
+
+Write the spec (Process steps 4-6), keep it as short as the task allows, save it as `SPEC.md` (or `spec/SPEC-<module>.md`), summarize it with open questions, ask for approval, and **end the turn**. No planning or code in this turn.
+
+**Delta spec** (a spec exists and this is a change to what it describes): don't edit the shipped spec. Write `SPEC-<change-slug>.md` covering only the change (see Delta specs for shipped features), then ask for approval and end the turn.
+
+Arguments: $ARGUMENTS

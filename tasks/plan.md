@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 9: merge commands into skills, batch 2 (D5 expand).
+Task 10: merge build and ship, moving overflow to references (D5 expand).
 
 ## Architecture decisions
 

@@ -110,3 +110,17 @@ When you are the author and findings come back (from a human, a PR comment, or a
 - A long list of nits burying one real bug
 - Files silently missing from the coverage line
 - A bug fix reviewed without its regression test
+
+## When invoked as /devkit:review
+
+Target: $ARGUMENTS
+
+Accepts `staged`, `branch`, a commit, a PR link, or file paths. Add `fix` to apply Must-fix findings after the report, as in Review and fix above.
+
+1. Enumerate every changed file into a checklist; each ends reviewed or skipped with a reason
+2. Read the spec or task, then the tests, then the diff, then the callers and callees of everything changed; trace the data flow; note the expected load (section 1)
+3. Look for bugs, risk, scale, missing tests, speed, lean, structure, spec conformance, in that order (section 2, Look for)
+4. Confirm every finding with a concrete case and a re-read of the lines (section 3, Check before you report)
+5. Report: `What this change does:`, `Behavior change:` if any, numbered findings grouped Must fix / Should fix / Nice to have with What this is / Problem / Fix / If we skip it, then `Coverage:`, `Verdict:`, `Lean:`, `Not checked:` (section 4, Output)
+
+Change no code unless `fix` was given.

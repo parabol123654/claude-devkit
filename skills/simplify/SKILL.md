@@ -81,3 +81,9 @@ Is it genuinely easier to understand? Any new pattern inconsistent with the code
 - [ ] No error handling weakened; no behavior changed
 - [ ] No unrelated code touched; no dead imports left behind
 - [ ] A teammate would call it a net improvement
+
+## When invoked as /devkit:simplify
+
+Scope: $ARGUMENTS (default scope: recently changed code).
+
+Finish with the before/after judgement (Process step 4) and a clean diff.
