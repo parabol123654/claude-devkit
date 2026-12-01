@@ -1,0 +1,23 @@
+{
+  "name": "devkit",
+  "version": "1.2.0",
+  "description": "A lean engineering workflow for Claude Code: spec, plan, design review, TDD build, debug, review, simplify, commit, ship, and capture lessons.",
+  "author": {
+    "name": "Manh Nguyen"
+  },
+  "homepage": "https://github.com/parabol123654/claude-devkit",
+  "repository": "https://github.com/parabol123654/claude-devkit",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "workflow",
+    "spec",
+    "tdd",
+    "review",
+    "ship",
+    "yagni"
+  ],
+  "commands": "./commands",
+  "skills": "./skills",
+  "hooks": "./hooks/hooks.json"
+}

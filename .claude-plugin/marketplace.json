@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "claude-devkit",
+  "description": "A curated engineering workflow plugin for Claude Code.",
+  "owner": {
+    "name": "Manh Nguyen"
+  },
+  "plugins": [
+    {
+      "name": "devkit",
+      "version": "1.2.0",
+      "source": "./",
+      "description": "A lean engineering workflow for Claude Code: spec, plan, design review, TDD build, debug, review, simplify, commit, ship, and capture lessons.",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "workflow",
+        "spec",
+        "tdd",
+        "review",
+        "ship"
+      ],
+      "homepage": "https://github.com/parabol123654/claude-devkit"
+    }
+  ]
+}

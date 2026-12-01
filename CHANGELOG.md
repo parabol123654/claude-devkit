@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.2.0] - 2026-12-01
+
+First public release.
+
+### Added
+- `CONTRIBUTING.md`, issue and pull request templates.
+- `scripts/validate.py` and a GitHub Actions workflow: frontmatter, cross-references, manifest versions, the `AGENTS.md` copy, and hook behavior.
+- `.gitattributes` forcing LF line endings, so the bash hooks work on Windows clones.
+- Copyright and license notices for all adapted sources in `CREDITS.md`, and the Apache-2.0 text in `LICENSES/`.
+
+### Changed
+- README rewritten in English.
+
+### Fixed
+- `block-no-verify.sh` no longer blocks harmless commands such as `git config --get core.hooksPath` or `grep -- --no-verify`. It only inspects git commands that commit, push, merge or rebase.
+
+## [1.1.0] - 2026-12-01
+
+### Added
+- `compound` skill and `/devkit:compound`: record a lesson as a check, a standard or a learning doc.
+- `design-review` skill, `/devkit:design-review` and the `design-reviewer` agent.
+- Hooks: plan recovery after `/clear` and compaction, a PreToolUse hook blocking `--no-verify`, and an advisory Stop hook.
+- `/devkit:build auto subagents`, `Ruling:` lines for autonomous runs.
+- Spec interview rounds and builder check; plan interfaces and the zero-decision rule; test honesty gates; ranked debugging hypotheses and a retry budget; spec conformance and receiving-review rules; incident and postmortem templates; a reply-style section in `CLAUDE.md`.
+
+### Changed
+- `session-start.sh` rewritten in pure bash; it no longer needs `jq` or Python.
+
+## [1.0.0] - 2026-12-01
+
+### Added
+- Initial plugin: 12 skills, 10 commands, 3 agents, a SessionStart hook, the Definition of Done and a security checklist.

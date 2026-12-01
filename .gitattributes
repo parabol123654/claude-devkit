@@ -1,0 +1,2 @@
+# Hooks are bash scripts; CRLF line endings break them.
+* text=auto eol=lf
