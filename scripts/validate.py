@@ -102,7 +102,12 @@ def check_principles_copy():
         error("AGENTS.md must be an exact copy of CLAUDE.md (cp CLAUDE.md AGENTS.md)")
 
 
-def run_hook(script, stdin="", cwd=None, env=None):
+def run_hook(script, stdin="", cwd=None, env=None, project_dir=None):
+    # Never inherit the caller's CLAUDE_PROJECT_DIR: the hooks would read the wrong tasks/.
+    env = dict(os.environ if env is None else env)
+    env.pop("CLAUDE_PROJECT_DIR", None)
+    if project_dir is not None:
+        env["CLAUDE_PROJECT_DIR"] = str(project_dir)
     return subprocess.run(
         [BASH, str(ROOT / "hooks" / script)], input=stdin, capture_output=True, text=True, cwd=cwd, env=env
     )
@@ -148,6 +153,9 @@ def check_hooks():
                 error(f"session-start.sh: unbounded context ({len(ctx)} chars) or missing todo summary")
             if "- [ ] task 31\n" in ctx:
                 error("session-start.sh: todo section exceeds 30 lines")
+            plan = ctx.split("--- tasks/plan.md", 1)[1].split("\n", 1)[1].split("\n--- tasks/todo.md", 1)[0]
+            if len(plan) > 3000:
+                error(f"session-start.sh: plan section is {len(plan)} characters, limit 3000")
         except (ValueError, KeyError):
             error("session-start.sh: invalid JSON with a large plan")
 
@@ -163,6 +171,43 @@ def check_hooks():
                 error("session-start.sh: todo section not capped at 2,000 characters")
         except (ValueError, KeyError):
             error("session-start.sh: invalid JSON with long todo lines")
+
+        # D3: control characters in plan.md must not break the JSON envelope
+        controls = "".join(map(chr, [*range(1, 9), 11, 12, *range(14, 32)]))
+        (tasks / "plan.md").write_text(f"# Plan\ncontrols {controls} here\n")
+        r = run_hook("session-start.sh", cwd=tmp, env={"PATH": ""})
+        try:
+            ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+            if "ACTIVE PLAN" not in ctx:
+                error("session-start.sh: plan with control characters not injected")
+        except (ValueError, KeyError):
+            error(f"session-start.sh: invalid JSON when plan.md has control characters: {r.stdout[-200:]!r}")
+
+        # D3: prose mentioning `- [ ]` is not an unchecked task
+        (tasks / "todo.md").write_text("Note: explain what `- [ ]` means\n- [x] Done\n")
+        r = run_hook("session-start.sh", cwd=tmp)
+        try:
+            if "unchecked" in json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]:
+                error("session-start.sh: counts prose mentioning `- [ ]` as an unchecked task")
+        except (ValueError, KeyError):
+            error("session-start.sh: invalid JSON with a prose-only todo.md")
+        r = run_hook("stop-check.sh", cwd=tmp)
+        if r.stdout or r.returncode != 0:
+            error(f"stop-check.sh: counts prose mentioning `- [ ]`, got {r.stdout!r} (exit {r.returncode})")
+
+        # D3: tasks/ is read from CLAUDE_PROJECT_DIR, not the hook's working directory
+        (tasks / "todo.md").write_text("  - [ ] indented task\n")
+        sub = Path(tmp, "sub")
+        sub.mkdir()
+        r = run_hook("session-start.sh", cwd=sub, project_dir=tmp)
+        try:
+            if "1 unchecked task(s)" not in json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]:
+                error("session-start.sh: does not read tasks/ from CLAUDE_PROJECT_DIR")
+        except (ValueError, KeyError):
+            error("session-start.sh: invalid JSON when run from a subdirectory")
+        r = run_hook("stop-check.sh", cwd=sub, project_dir=tmp)
+        if "1 unchecked" not in r.stdout or r.returncode != 0:
+            error(f"stop-check.sh: does not read tasks/ from CLAUDE_PROJECT_DIR, got {r.stdout!r}")
 
     brief = (ROOT / "hooks" / "principles-brief.md").read_text() if (ROOT / "hooks" / "principles-brief.md").exists() else ""
     if len(brief) > 1500:

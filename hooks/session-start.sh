@@ -26,6 +26,12 @@ escape_json() {             # escape_json <string> -> sets ESCAPED
   local s="$1"
   s="${s//\\/\\\\}"; s="${s//\"/\\\"}"
   s="${s//$'\n'/\\n}"; s="${s//$'\r'/\\r}"; s="${s//$'\t'/\\t}"
+  # Drop other control characters: raw ones make the JSON invalid. Listed one by one
+  # because bash bracket ranges depend on the locale's collation order.
+  local c
+  for c in $'\x01' $'\x02' $'\x03' $'\x04' $'\x05' $'\x06' $'\x07' $'\x08' $'\x0b' $'\x0c' \
+           $'\x0e' $'\x0f' $'\x10' $'\x11' $'\x12' $'\x13' $'\x14' $'\x15' $'\x16' $'\x17' \
+           $'\x18' $'\x19' $'\x1a' $'\x1b' $'\x1c' $'\x1d' $'\x1e' $'\x1f'; do s="${s//$c/}"; done
   ESCAPED="$s"
 }
 
@@ -39,19 +45,21 @@ fi
 
 # Plan recovery. Budgets are checked before appending; a line that would exceed the
 # character budget is dropped and ends the section (no mid-line cuts).
+# Hooks run in the current directory; CLAUDE_PROJECT_DIR is the session's project root.
+root="${CLAUDE_PROJECT_DIR:-.}"
 PLAN_CTX=""
-if [ -r tasks/plan.md ]; then
+if [ -r "$root/tasks/plan.md" ]; then
   n=0; head=""
   while [ "$n" -lt 40 ] && { IFS= read -r line || [ -n "$line" ]; }; do
     [ $(( ${#head} + ${#line} + 1 )) -gt 3000 ] && break
     head="$head$line"$'\n'; n=$((n+1))
-  done < tasks/plan.md
+  done < "$root/tasks/plan.md"
   PLAN_CTX="$PLAN_CTX"$'\n'"--- tasks/plan.md (first ${n} lines) ---"$'\n'"$head"
 fi
-if [ -r tasks/todo.md ]; then
+if [ -r "$root/tasks/todo.md" ]; then
   open=""; count=0; shown=0; full=0
   while IFS= read -r line || [ -n "$line" ]; do
-    case "$line" in *"- [ ]"*)
+    if [[ $line =~ ^[[:space:]]*-\ \[\ \] ]]; then
       count=$((count+1))
       # Once a budget is hit, only count: keeps the loop linear in the file size.
       if [ "$full" -eq 0 ]; then
@@ -60,9 +68,9 @@ if [ -r tasks/todo.md ]; then
         else
           open="$open$line"$'\n'; shown=$((shown+1))
         fi
-      fi;;
-    esac
-  done < tasks/todo.md
+      fi
+    fi
+  done < "$root/tasks/todo.md"
   if [ "$count" -gt 0 ]; then
     [ "$count" -gt "$shown" ] && open="$open… $((count - shown)) more unchecked in tasks/todo.md"$'\n'
     PLAN_CTX="$PLAN_CTX"$'\n'"--- tasks/todo.md: ${count} unchecked task(s) ---"$'\n'"$open"
