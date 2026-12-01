@@ -115,7 +115,7 @@ The `build` skill discovers how your repository builds and tests, but some stack
 | Hook | Event | What it does |
 |---|---|---|
 | `session-start.sh` | SessionStart (startup, resume, clear, compact) | Injects a short principles brief (`hooks/principles-brief.md`). If `tasks/plan.md` or `tasks/todo.md` exists, also injects the plan's first lines (up to 40 lines, 3,000 characters) and the unchecked tasks (up to 30 lines, 2,000 characters, plus a count of the rest), so work resumes after `/clear` or compaction. Plan text is labelled as data, not instructions. |
-| `block-no-verify.sh` | PreToolUse on Bash | Blocks git commands that skip hooks: `--no-verify`, `--no-gpg-sign`, `commit -n`, `-c core.hooksPath=`, `git config core.hooksPath <value>`. It reads only the Bash command and matches its text, so it stops mistakes, not deliberate evasion. |
+| `block-no-verify.sh` | PreToolUse on Bash | Blocks git commands that skip hooks: `--no-verify`, `--no-gpg-sign`, `commit -n`, `-c core.hooksPath=`, `--config-env=core.hooksPath`, `git config core.hooksPath <value>`. It reads only the Bash command and matches its text, so it stops mistakes, not deliberate evasion. |
 | `stop-check.sh` | Stop | If `tasks/todo.md` has unchecked tasks, shows a reminder. It never blocks. |
 
 To turn a hook off, delete its entry in `hooks/hooks.json`.
@@ -124,7 +124,7 @@ To turn a hook off, delete its entry in `hooks/hooks.json`.
 
 - Edit `CLAUDE.md` to change the always-on rules and update `hooks/principles-brief.md` to match, then `cp CLAUDE.md AGENTS.md`.
 - A skill activates when its `description` matches the task. Edit the "Use when" part to change when it fires.
-- A file with the same name in your project's `.claude/agents/` overrides a devkit agent; `/devkit:ship` picks up the override.
+- `/devkit:ship` uses your project's `.claude/agents/<name>.md` for a persona when that file exists, otherwise `devkit:<name>`.
 
 ## Sources
 

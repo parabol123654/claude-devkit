@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 7: explicit agent override for ship (D4.3).
+Task 8: merge commands into skills, batch 1 (D5 expand).
 
 ## Architecture decisions
 
@@ -29,6 +29,8 @@ Ruling: Task 2 also points `skills/principles/SKILL.md` at `${CLAUDE_PLUGIN_ROOT
 Ruling: Task 2 also updates README.md:125 and CONTRIBUTING.md:17. — After D1, CLAUDE.md is no longer the injected text, so the brief must be kept in step. — Cost if wrong: a docs revert.
 Ruling: Task 3 also tightens Task 2's plan-cap test. — Review found a 3,300-char cap still passed. — Cost if wrong: none; test-only.
 Ruling: Task 6 adds `--diff-filter=d` to the spec's file-name check line. — Without it, a staged `git rm --cached .env` is listed and the agent is told to unstage the removal. — Cost if wrong: deleted secret files are not re-listed, which was never the intent.
+Ruling: Task 7 also adds --config-env to the README hook row. — Task 4's hook blocks it and its review found the row incomplete. — Cost if wrong: none; docs only.
+Ruling: README.md:127 drops the plan's sentence "Other skills spawn the devkit agent." — Review showed design-review spawns the bare name, so a project agent of the same name wins. — Cost if wrong: none; it removes a false claim.
 
 ## Tasks
 

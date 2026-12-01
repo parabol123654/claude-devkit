@@ -12,6 +12,8 @@ Spawn these three subagents **in a single turn** so they run concurrently, each 
 2. `security-auditor`: threat model and vulnerability pass
 3. `test-engineer`: coverage gap analysis for happy path, edge cases, error paths, concurrency
 
+For each persona, use the project's `.claude/agents/<name>.md` agent if it exists, otherwise `devkit:<name>`.
+
 Record `BASE=$(git merge-base main HEAD)` (or the branch point) and give every agent the same diff range `BASE..HEAD`, never `HEAD~1`. For a large diff, write it once to a file (`git diff -U10 BASE..HEAD > <scratch>/diff.patch`) and pass the path, so the diff doesn't enter your own context three times.
 
 Subagents return only their report. They never call each other. You own collection: wait for all three, then merge. Never end the turn "waiting for agents". If subagents are unavailable, run each persona's prompt sequentially in the main context and treat the outputs the same way.
