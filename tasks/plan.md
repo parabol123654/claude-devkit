@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 10: merge build and ship, moving overflow to references (D5 expand).
+Task 11: delete the 11 shadowing commands (D5 contract).
 
 ## Architecture decisions
 
@@ -32,6 +32,7 @@ Ruling: Task 6 adds `--diff-filter=d` to the spec's file-name check line. — Wi
 Ruling: Task 7 also adds --config-env to the README hook row. — Task 4's hook blocks it and its review found the row incomplete. — Cost if wrong: none; docs only.
 Ruling: README.md:127 drops the plan's sentence "Other skills spawn the devkit agent." — Review showed design-review spawns the bare name, so a project agent of the same name wins. — Cost if wrong: none; it removes a false claim.
 Ruling: a follow-up commit on the D4 branch blocks git --config-env core.hooksPath=X (space form). — Found in Task 7's review; a Task 4 gap. — Cost if wrong: none; it only blocks a bypass.
+Ruling: build's autonomous mode says "at least one test and one commit per task" instead of "one". — After the merge the skill's commit-per-slice cycle and the command's per-task sentence sit in one document and contradict. — Cost if wrong: none; slices were always committed individually.
 
 ## Tasks
 

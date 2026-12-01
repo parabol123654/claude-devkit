@@ -9,5 +9,5 @@
 - [x] Task 7: explicit agent override for ship (D4.3) (tests: python3 scripts/validate.py → OK: 14 skills, 12 commands, 4 agents, hooks tested.; claude plugin validate . → Validation passed with warnings)
 - [x] Task 8: merge commands into skills, batch 1 (D5 expand) (tests: python3 scripts/validate.py → OK: 14 skills, 12 commands, 4 agents, hooks tested.; claude plugin validate . → Validation passed with warnings; wc -l audit 57, commit 130, compound 88, debt 37, design-review 66)
 - [x] Task 9: merge commands into skills, batch 2 (D5 expand) (tests: python3 scripts/validate.py → OK: 14 skills, 12 commands, 4 agents, hooks tested.; claude plugin validate . → Validation passed with warnings; wc -l plan 144, review 126, simplify 89, spec 174 (162 + 12 merged))
-- [ ] Task 10: merge build and ship, moving overflow to references (D5 expand)
+- [x] Task 10: merge build and ship, moving overflow to references (D5 expand) (tests: python3 scripts/validate.py → OK: 14 skills, 12 commands, 4 agents, hooks tested.; claude plugin validate . → Validation passed with warnings; wc -l build 150, ship 144, references/build-subagents.md 8, references/ship-decision.md 18)
 - [ ] Task 11: delete the 11 shadowing commands (D5 contract)
