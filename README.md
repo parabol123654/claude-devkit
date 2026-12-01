@@ -16,10 +16,10 @@ It is a curated, condensed distillation of thirteen popular agent-skill reposito
 |---|---|---|
 | `CLAUDE.md` | 1 | The full principles: think before coding, smallest complete change, surgical edits, goal-driven execution, honest reporting, reply style. Every session gets a short brief of them |
 | `skills/` | 14 | Workflows the agent loads on demand, triggered by their descriptions |
-| `commands/` | 12 | Slash commands that start a workflow (`/devkit:<name>`) |
+| `commands/` | 1 | `/devkit:test`; every other `/devkit:<name>` loads the skill of that name directly |
 | `agents/` | 4 | Subagents for review fan-out: code reviewer, security auditor, test engineer, design reviewer |
 | `hooks/` | 3 | Load a short principles brief and resume an active plan; block `git commit --no-verify`; remind about unfinished tasks |
-| `references/` | 2 | Definition of Done and a security checklist |
+| `references/` | 4 | Definition of Done, a security checklist, and the build-subagents and ship-decision steps |
 
 ## Install
 
@@ -37,7 +37,7 @@ git clone https://github.com/parabol123654/claude-devkit.git
 claude --plugin-dir ./claude-devkit
 ```
 
-**Without the plugin system:** copy `CLAUDE.md` into your project root (or `~/.claude/CLAUDE.md` for every project), `skills/*` into `.claude/skills/`, `commands/*` into `.claude/commands/`, `agents/*` into `.claude/agents/` and `references/` into `.claude/references/`, then replace `${CLAUDE_PLUGIN_ROOT}/references/` in the copied files with `.claude/references/`. Without the plugin namespace, the commands are `/spec`, `/plan` and so on.
+**Without the plugin system:** copy `CLAUDE.md` into your project root (or `~/.claude/CLAUDE.md` for every project), `skills/*` into `.claude/skills/`, `commands/*` into `.claude/commands/`, `agents/*` into `.claude/agents/` and `references/` into `.claude/references/`, then, in the copied files, replace `${CLAUDE_PLUGIN_ROOT}/references/` with `.claude/references/`, `${CLAUDE_PLUGIN_ROOT}/CLAUDE.md` with `CLAUDE.md`, and `/devkit:` with `/`. Without the plugin namespace, the commands are `/spec`, `/plan` and so on.
 
 **Other agents** (Cursor, Codex, Copilot, Windsurf): copy `AGENTS.md` into your project root. Agents that support the Agent Skills format can load `skills/` directly.
 
@@ -125,6 +125,7 @@ To turn a hook off, delete its entry in `hooks/hooks.json`.
 - Edit `CLAUDE.md` to change the always-on rules and update `hooks/principles-brief.md` to match, then `cp CLAUDE.md AGENTS.md`.
 - A skill activates when its `description` matches the task. Edit the "Use when" part to change when it fires.
 - `/devkit:ship` uses your project's `.claude/agents/<name>.md` for a persona when that file exists, otherwise `devkit:<name>`.
+- A plugin command with the same name as a skill shadows the skill on both the slash and Skill-tool paths (verified 2026-12-01), so devkit keeps orchestration in skills and has a command only where no skill shares its name. `scripts/validate.py` fails on a same-named pair.
 
 ## Sources
 

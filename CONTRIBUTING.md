@@ -16,7 +16,7 @@ Thanks for helping. This project stays useful by staying small, so the bar for n
 ```
 CLAUDE.md, AGENTS.md   full principles (AGENTS.md is a byte-for-byte copy); keep hooks/principles-brief.md in step
 skills/<name>/SKILL.md one workflow per directory
-commands/<name>.md     slash command entry points, /devkit:<name>
+commands/<name>.md     a slash command with no skill of the same name (today only test)
 agents/<name>.md       subagent personas
 hooks/                 hooks.json plus pure-bash scripts
 references/            checklists shared by several skills
@@ -39,8 +39,9 @@ license: MIT
 
 ## Commands, agents and hooks
 
-- A command has a `description` in its frontmatter and tells the agent which skill to invoke. Use `$ARGUMENTS` for user input.
-- An agent's `name` equals its file name. Agents report; they do not call other agents. Orchestration belongs in commands.
+- Orchestration lives in skills: `/devkit:<name>` loads `skills/<name>/SKILL.md` directly. Use `$ARGUMENTS` for user input.
+- A command exists only where no skill shares its name (today `test`), because a same-named command shadows the skill. `scripts/validate.py` fails on a pair. A command has a `description` in its frontmatter.
+- An agent's `name` equals its file name. Agents report; they do not call other agents.
 - Hooks are pure bash with no external tools, because a hook can run with an empty `PATH`. A hook must exit 0 on any unexpected input, unless blocking is its whole purpose. Add test cases for a new or changed hook to `check_hooks()` in `scripts/validate.py`.
 
 ## Testing a change

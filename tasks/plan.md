@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 11: delete the 11 shadowing commands (D5 contract).
+Final checkpoint: human runs /devkit:debt and /devkit:build auto in a fresh session to confirm skill bodies load and $ARGUMENTS reaches them.
 
 ## Architecture decisions
 
@@ -33,6 +33,7 @@ Ruling: Task 7 also adds --config-env to the README hook row. — Task 4's hook 
 Ruling: README.md:127 drops the plan's sentence "Other skills spawn the devkit agent." — Review showed design-review spawns the bare name, so a project agent of the same name wins. — Cost if wrong: none; it removes a false claim.
 Ruling: a follow-up commit on the D4 branch blocks git --config-env core.hooksPath=X (space form). — Found in Task 7's review; a Task 4 gap. — Cost if wrong: none; it only blocks a bypass.
 Ruling: build's autonomous mode says "at least one test and one commit per task" instead of "one". — After the merge the skill's commit-per-slice cycle and the command's per-task sentence sit in one document and contradict. — Cost if wrong: none; slices were always committed individually.
+Ruling: Task 11 also fixes the README references count and extends the manual-install replace instruction to /devkit: and ${CLAUDE_PLUGIN_ROOT}/CLAUDE.md. — Found in Task 11's review; the merged headings and Task 2's pointer break on manual installs otherwise. — Cost if wrong: docs only.
 
 ## Tasks
 
