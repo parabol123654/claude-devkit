@@ -8,7 +8,7 @@ Ship the five fixes in `claude-devkit.spec.md` (D2, D1, D3, D4, D5), each on its
 
 ## Next Step
 
-Task 6: tighter secret scan, kept identical in both places (D4.2).
+Task 7: explicit agent override for ship (D4.3).
 
 ## Architecture decisions
 
@@ -28,6 +28,7 @@ Ruling: block-no-verify normalises `\"`, `'`, `(`, `)` to spaces, treats `--git-
 Ruling: Task 2 also points `skills/principles/SKILL.md` at `${CLAUDE_PLUGIN_ROOT}/CLAUDE.md`. — The brief now sends Claude to that skill for the full rules, and the old "repo-root CLAUDE.md" means the host's file once installed. — Cost if wrong: a one-line revert.
 Ruling: Task 2 also updates README.md:125 and CONTRIBUTING.md:17. — After D1, CLAUDE.md is no longer the injected text, so the brief must be kept in step. — Cost if wrong: a docs revert.
 Ruling: Task 3 also tightens Task 2's plan-cap test. — Review found a 3,300-char cap still passed. — Cost if wrong: none; test-only.
+Ruling: Task 6 adds `--diff-filter=d` to the spec's file-name check line. — Without it, a staged `git rm --cached .env` is listed and the agent is told to unstage the removal. — Cost if wrong: deleted secret files are not re-listed, which was never the intent.
 
 ## Tasks
 

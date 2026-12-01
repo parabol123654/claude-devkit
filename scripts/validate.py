@@ -121,6 +121,27 @@ def check_references_selftest():
         error(f"check_references selftest: expected 6 errors, got {len(found)}: {found}")
 
 
+def check_secret_scan():
+    """The secret-scan pattern must be identical in both places and must not flag ordinary words."""
+    files = ("commands/commit.md", "skills/commit/SKILL.md")
+    patterns = {rel: re.findall(r"-G'([^']*)'", (ROOT / rel).read_text(encoding="utf-8")) for rel in files}
+    found = {p for ps in patterns.values() for p in ps}
+    if any(len(ps) != 1 for ps in patterns.values()) or len(found) != 1:
+        error(f"secret scan: need one identical -G'...' pattern in {' and '.join(files)}, got {patterns}")
+        return
+    pattern = found.pop()
+    # git -G uses POSIX ERE: Python-only syntax would pass here and silently fail in git.
+    if any(tok in pattern for tok in (r"\d", r"\s", r"\w", "(?")):
+        error(r"secret scan: pattern uses \d, \s, \w or (?, which POSIX ERE (git -G) does not support")
+    rx = re.compile(pattern, re.I)
+    for sample in ("sk-" + "a1B2" * 6, "ghp_" + "a1B2c3" * 6):
+        if not rx.search(sample):
+            error(f"secret scan: pattern misses {sample[:6]}...")
+    for sample in ("task-1 risk-free disk-usage", "desk-organizer-with-drawers-large"):
+        if rx.search(sample):
+            error(f"secret scan: pattern flags {sample!r}")
+
+
 def check_manifests():
     data = {}
     for rel in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "hooks/hooks.json"):
@@ -316,6 +337,7 @@ def main():
     check_commands_and_agents()
     check_references()
     check_references_selftest()
+    check_secret_scan()
     check_manifests()
     check_principles_copy()
     check_hooks()
