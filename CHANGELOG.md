@@ -8,6 +8,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Skills and agents now find `references/` when the plugin is installed into another repo, via `${CLAUDE_PLUGIN_ROOT}/references/`.
 - The SessionStart hook injects a short principles brief and caps the plan and todo sections, so its context stays under the 10,000-character limit and a large `todo.md` no longer times it out.
 - The SessionStart and Stop hooks read `tasks/` from `CLAUDE_PROJECT_DIR`, count only lines that start with `- [ ]`, and strip control characters so the plan output is always valid JSON.
+- The block-no-verify hook inspects only the Bash command, not the cwd or description, so harmless commands that mention `--no-verify` or `core.hooksPath` run. It now also blocks `git commit -nm`, a trailing `-n`, and `git config core.hooksPath <value>`.
 
 ## [1.2.0] - 2026-12-01
 

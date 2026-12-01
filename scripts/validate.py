@@ -223,6 +223,22 @@ def check_hooks():
         "git push --no-verify origin main",
         "git -c core.hooksPath=/dev/null commit -m x",
         "git commit --no-gpg-sign -m x",
+        'git commit -m "wip" -n',
+        'git commit -nm "wip"',
+        'git commit -m "a \\"quoted\\" msg" -n',
+        "git config core.hooksPath /dev/null",
+        "git config --global core.hooksPath /dev/null",
+        'git -c "core.hooksPath=/dev/null" commit -m x',
+        "git -c 'core.hooksPath=/dev/null' commit -m x",
+        'bash -c "git commit -n -m x"',
+        "bash -c 'git commit -n -m x'",
+        "(git commit -n -m x)",
+        "echo $(git commit -n -m x)",
+        "git --git-dir .git commit -n -m x",
+        "git --config-env=core.hooksPath=X commit -m x",
+        'git config "core.hooksPath" /dev/null',
+        "git commit -m x -n; echo hi",
+        "git commit -m x \\\n-n",
     ]
     allowed = [
         "git commit -m 'fix: handle empty input'",
@@ -230,13 +246,24 @@ def check_hooks():
         "grep -rn -- --no-verify README.md",
         "git log --oneline -n 5",
         "npm test -- --no-verify-cache",
+        'grep -rn -- "--no-verify" .',
+        "git push -n origin main",
+        'grep -rn "core.hooksPath=" hooks/ && git status',
+        "git commit -m x && git log -n 5",
+        "git config core.hooksPath 2>/dev/null",
+        "cat <<'EOF'\n" + 'echo "line" \\ done\n' * 15000 + "EOF",  # ~300 KB without git: extraction must stay linear
     ]
     for cmd in blocked + allowed:
-        payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}})
-        code = run_hook("block-no-verify.sh", stdin=payload).returncode
+        payload = {"tool_name": "Bash", "tool_input": {"command": cmd}}
+        if cmd == 'grep -rn -- "--no-verify" .':
+            # D3: only tool_input.command counts, not cwd or description
+            payload["cwd"] = "/home/u/github/app"
+            payload["tool_input"]["description"] = "Find scripts that commit with --no-verify"
         want = 2 if cmd in blocked else 0
-        if code != want:
-            error(f"block-no-verify.sh: {cmd!r} exited {code}, expected {want}")
+        for stdin in (json.dumps(payload), json.dumps(payload, separators=(",", ":"))):
+            code = run_hook("block-no-verify.sh", stdin=stdin, env={"PATH": ""}).returncode
+            if code != want:
+                error(f"block-no-verify.sh: {cmd[:80]!r} exited {code}, expected {want} (payload {stdin[:40]!r}...)")
 
 
 def main():
