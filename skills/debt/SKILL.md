@@ -31,3 +31,7 @@ End with `<N> markers, <M> with no trigger.` Nothing found: `No shortcut debt. C
 ## Boundaries
 
 Reads and reports only. To persist, ask, then write the ledger to a file such as `DEBT.md`.
+
+## When invoked as /devkit:debt
+
+Marker to grep: `$ARGUMENTS` (default `shortcut:`). End by offering to write `DEBT.md`.

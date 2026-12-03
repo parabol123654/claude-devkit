@@ -130,3 +130,15 @@ Safe: independent slices, tests for finished features, docs. Sequential: migrati
 - [ ] Plan saved with Goal and Next Step; tasks in `tasks/todo.md` or the designated tracker
 - [ ] No incomplete plan was overwritten
 - [ ] The human reviewed and approved the plan
+
+## When invoked as /devkit:plan
+
+Read the spec (`SPEC.md`, a `SPEC-<change>.md` delta, or `spec/`) and the relevant code (Process step 1). Then, without writing any code:
+
+1. Map the dependency graph (Process step 2)
+2. Slice vertically; riskiest slice first (Process step 3)
+3. Write each task with acceptance criteria, verification commands, dependencies, files, size (Process step 4)
+4. Add a checkpoint every 2-3 tasks (Process step 5)
+5. Run the self-review (Process step 6), then present the plan for review
+
+Arguments: $ARGUMENTS

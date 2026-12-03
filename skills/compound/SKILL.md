@@ -82,3 +82,7 @@ One of: "Nothing to record: <file> already carries it", the check or standard wr
 | "A doc is easier than a lint rule" | A doc is read by whoever remembers to look. A check runs every time. |
 | "I'll record all three lessons in one doc" | Three lessons, three runs. One doc per problem or dedup breaks. |
 | "I'll describe the fix from memory" | Read the defining line in the current tree and cite it. Memory drifts; the tree doesn't. |
+
+## When invoked as /devkit:compound
+
+Lesson: $ARGUMENTS (the bug, surprise, or reverted approach; default: the most recent one in this session).

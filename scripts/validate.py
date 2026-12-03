@@ -57,6 +57,9 @@ def check_commands_and_agents():
     for md in sorted((ROOT / "commands").glob("*.md")):
         if not frontmatter(md).get("description"):
             error(f"commands/{md.name}: missing description")
+        # D5: a same-named plugin command shadows the skill on both the slash and Skill-tool paths.
+        if (ROOT / "skills" / md.stem / "SKILL.md").is_file():
+            error(f"commands/{md.name}: shadows skills/{md.stem}/SKILL.md; keep the orchestration in the skill")
     for md in sorted((ROOT / "agents").glob("*.md")):
         fm = frontmatter(md)
         if fm.get("name") != md.stem:
@@ -66,15 +69,17 @@ def check_commands_and_agents():
 
 
 def check_references(root=ROOT):
-    """Every /devkit:<x> mentioned anywhere must be a command; every agent, skill and references/ path named
-    in commands, skills and agents must exist."""
+    """Every /devkit:<x> mentioned anywhere must be a command or a skill; every agent, skill and references/
+    path named in commands, skills and agents must exist."""
     commands = {p.stem for p in (root / "commands").glob("*.md")}
+    commands |= {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
     for path in root.rglob("*"):
         if path.is_dir() or ".git" in path.parts or path.suffix not in {".md", ".sh", ".json"}:
             continue
         for name in set(re.findall(r"/devkit:([a-z][a-z-]*)", path.read_text(encoding="utf-8"))):
             if name not in commands:
-                error(f"{path.relative_to(root)}: mentions /devkit:{name}, but commands/{name}.md does not exist")
+                error(f"{path.relative_to(root)}: mentions /devkit:{name}, "
+                      f"but neither commands/{name}.md nor skills/{name}/SKILL.md exists")
 
     for path in sorted([*(root / "commands").glob("*.md"), *(root / "skills").glob("*/SKILL.md")]):
         rel, text = path.relative_to(root), path.read_text(encoding="utf-8")
@@ -113,23 +118,23 @@ def check_references_selftest():
         (root / "skills" / "s" / "SKILL.md").write_text(
             "See `${CLAUDE_PLUGIN_ROOT}/references/missing.md` and `references/bare.md`.\n"
             "Read ${CLAUDE_PLUGIN_ROOT}/references/sub/ok.md.\n"  # valid: subfolder plus trailing period
+            "Run /devkit:c, /devkit:s and /devkit:gone.\n"  # only gone is neither a command nor a skill
         )
         check_references(root)
     found = errors[before:]
     del errors[before:]
-    if len(found) != 6:
-        error(f"check_references selftest: expected 6 errors, got {len(found)}: {found}")
+    if len(found) != 7:
+        error(f"check_references selftest: expected 7 errors, got {len(found)}: {found}")
 
 
 def check_secret_scan():
-    """The secret-scan pattern must be identical in both places and must not flag ordinary words."""
-    files = ("commands/commit.md", "skills/commit/SKILL.md")
-    patterns = {rel: re.findall(r"-G'([^']*)'", (ROOT / rel).read_text(encoding="utf-8")) for rel in files}
-    found = {p for ps in patterns.values() for p in ps}
-    if any(len(ps) != 1 for ps in patterns.values()) or len(found) != 1:
-        error(f"secret scan: need one identical -G'...' pattern in {' and '.join(files)}, got {patterns}")
+    """The commit skill's secret-scan pattern must appear once, catch real tokens and not flag ordinary words."""
+    rel = "skills/commit/SKILL.md"
+    found = re.findall(r"-G'([^']*)'", (ROOT / rel).read_text(encoding="utf-8"))
+    if len(found) != 1:
+        error(f"secret scan: need exactly one -G'...' pattern in {rel}, got {found}")
         return
-    pattern = found.pop()
+    pattern = found[0]
     # git -G uses POSIX ERE: Python-only syntax would pass here and silently fail in git.
     if any(tok in pattern for tok in (r"\d", r"\s", r"\w", "(?")):
         error(r"secret scan: pattern uses \d, \s, \w or (?, which POSIX ERE (git -G) does not support")
