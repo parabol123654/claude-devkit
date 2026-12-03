@@ -39,7 +39,7 @@ If you can't name the trust boundaries, you're not ready to secure the feature.
 - **Personal data:** classify fields as you add them; collect only against a stated purpose; set retention and a working deletion path (including backups, caches, search indexes, analytics); keep PII out of telemetry and out of third-party vendors without consent and a data-processing agreement.
 - **LLM features:** model output is untrusted input; never into `eval`, SQL, a shell, `innerHTML` or a file path without parsing and validation. The system prompt is not a security boundary; enforce permissions in code. Keep secrets, other tenants' data and the full system prompt out of the context window. Scope tool permissions, validate tool arguments, confirm destructive actions, cap tokens, rate and recursion depth.
 
-The full checklist is in `references/security-checklist.md`.
+The full checklist is in `${CLAUDE_PLUGIN_ROOT}/references/security-checklist.md`.
 
 ## Rationalizations
 

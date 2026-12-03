@@ -37,7 +37,7 @@ git clone https://github.com/parabol123654/claude-devkit.git
 claude --plugin-dir ./claude-devkit
 ```
 
-**Without the plugin system:** copy `CLAUDE.md` into your project root (or `~/.claude/CLAUDE.md` for every project), `skills/*` into `.claude/skills/`, `commands/*` into `.claude/commands/` and `agents/*` into `.claude/agents/`. Without the plugin namespace, the commands are `/spec`, `/plan` and so on.
+**Without the plugin system:** copy `CLAUDE.md` into your project root (or `~/.claude/CLAUDE.md` for every project), `skills/*` into `.claude/skills/`, `commands/*` into `.claude/commands/`, `agents/*` into `.claude/agents/` and `references/` into `.claude/references/`, then replace `${CLAUDE_PLUGIN_ROOT}/references/` in the copied files with `.claude/references/`. Without the plugin namespace, the commands are `/spec`, `/plan` and so on.
 
 **Other agents** (Cursor, Codex, Copilot, Windsurf): copy `AGENTS.md` into your project root. Agents that support the Agent Skills format can load `skills/` directly.
 
