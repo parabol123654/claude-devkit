@@ -6,7 +6,7 @@ license: MIT
 
 # Principles
 
-The always-on rules live in the repo-root `CLAUDE.md` (think before coding, smallest complete change, surgical changes, goal-driven execution, honest reporting). This skill adds the routing: which devkit skill to apply for which kind of work.
+The always-on rules live in `${CLAUDE_PLUGIN_ROOT}/CLAUDE.md` (think before coding, smallest complete change, surgical changes, goal-driven execution, honest reporting). This skill adds the routing: which devkit skill to apply for which kind of work.
 
 ## Which skill when
 

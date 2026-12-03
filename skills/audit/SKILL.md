@@ -51,3 +51,7 @@ End with:
 - `Not checked:` the parts you did not read or could not run.
 
 Nothing found: `What this repo does:`, then `Healthy. Nothing to fix.` and one line on what you checked.
+
+## When invoked as /devkit:audit
+
+Scope: $ARGUMENTS

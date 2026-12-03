@@ -43,7 +43,8 @@ schema already used in auth.ts, so validation stays consistent.
 
 ```bash
 git diff --staged                                                   # read what you're about to commit
-git diff --staged -i -G'password|secret|api_key|token' --name-only  # any output: inspect those files
+git diff --staged -i -G'password|secret|api_key|token|PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|\bsk-[A-Za-z0-9_-]{20,}|xox[baprs]-' --name-only  # any output: inspect those files
+git diff --staged --name-only --diff-filter=d | grep -E '(^|/)\.env|\.pem$|\.key$'  # any output: inspect, usually unstage
 <repo's test command>; <repo's lint command>; <repo's typecheck>
 ```
 
@@ -118,3 +119,12 @@ Known shortcomings: ...
 - [ ] Tests, lint, typecheck pass before committing
 - [ ] No secrets in the diff; only intended files staged
 - [ ] Change summary given, including what was intentionally not touched
+
+## When invoked as /devkit:commit
+
+1. `git status` and `git diff` to see everything pending. Never stage with `git add -A` blindly.
+2. Group changes into atomic commits: one logical thing each; refactor apart from feature; formatting apart from behavior.
+3. For each group: run the checks in Pre-commit hygiene above (secret scan, secret files, tests, lint, typecheck), then commit with `<type>: <imperative summary>` and a body that explains why.
+4. End with the change summary: changes made, things intentionally not touched, concerns.
+
+Don't push unless asked. $ARGUMENTS
