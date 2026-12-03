@@ -4,6 +4,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- Plugin icon (`.claude-plugin/icon.png`) for the plugin directory listing.
+
 ## [1.3.0] - 2026-12-03
 
 ### Fixed
