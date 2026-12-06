@@ -49,8 +49,12 @@ license: MIT
 ```bash
 python3 scripts/validate.py   # frontmatter, cross-references, manifests, hook behavior
 claude plugin validate .      # Claude Code's own manifest checks
+shellcheck hooks/*.sh         # hook lint
+ruff check scripts/ && ruff format --check scripts/
 claude --plugin-dir .         # try it in a real session
 ```
+
+CI runs all of these except the last, plus `validate.py` under bash 3.2, the version macOS ships. A hook must stay linear in its input on bash 3.2, where each of these costs time proportional to the whole string or list every time it runs: a `${var//pattern/replacement}` match, `+=` onto a growing string, `${array[i]}`, and `$#`. Inside a loop over the input, any of them makes the hook quadratic.
 
 For a behavior change, try the affected skill or command on a real repository and say in the pull request what you ran and what happened.
 
