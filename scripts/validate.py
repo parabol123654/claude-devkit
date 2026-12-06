@@ -3,6 +3,7 @@
 
 Run from anywhere:  python3 scripts/validate.py
 """
+
 import json
 import os
 import re
@@ -23,7 +24,7 @@ def error(msg):
 
 def frontmatter(path):
     text = path.read_text(encoding="utf-8")
-    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
     if not m:
         error(f"{path.relative_to(ROOT)}: missing YAML frontmatter")
         return {}
@@ -57,7 +58,7 @@ def check_commands_and_agents():
     for md in sorted((ROOT / "commands").glob("*.md")):
         if not frontmatter(md).get("description"):
             error(f"commands/{md.name}: missing description")
-        # D5: a same-named plugin command shadows the skill on both the slash and Skill-tool paths.
+        # A same-named plugin command shadows the skill on both the slash and Skill-tool paths.
         if (ROOT / "skills" / md.stem / "SKILL.md").is_file():
             error(f"commands/{md.name}: shadows skills/{md.stem}/SKILL.md; keep the orchestration in the skill")
     for md in sorted((ROOT / "agents").glob("*.md")):
@@ -78,14 +79,16 @@ def check_references(root=ROOT):
             continue
         for name in set(re.findall(r"/devkit:([a-z][a-z-]*)", path.read_text(encoding="utf-8"))):
             if name not in commands:
-                error(f"{path.relative_to(root)}: mentions /devkit:{name}, "
-                      f"but neither commands/{name}.md nor skills/{name}/SKILL.md exists")
+                error(
+                    f"{path.relative_to(root)}: mentions /devkit:{name}, "
+                    f"but neither commands/{name}.md nor skills/{name}/SKILL.md exists"
+                )
 
     for path in sorted([*(root / "commands").glob("*.md"), *(root / "skills").glob("*/SKILL.md")]):
         rel, text = path.relative_to(root), path.read_text(encoding="utf-8")
         agents = set(re.findall(r"`(?:devkit:)?([a-z][a-z-]*)`\s+(?:sub)?agent", text))
         if "ship" in (path.stem, path.parent.name):
-            agents |= set(re.findall(r"^\d+\. `([a-z][a-z-]*)`", text, re.M))
+            agents |= set(re.findall(r"^\d+\. `([a-z][a-z-]*)`", text, re.MULTILINE))
         for name in sorted(agents):
             if not (root / "agents" / f"{name}.md").is_file():
                 error(f"{rel}: names the `{name}` agent, but agents/{name}.md does not exist")
@@ -93,7 +96,7 @@ def check_references(root=ROOT):
             if not (root / "skills" / name / "SKILL.md").is_file():
                 error(f"{rel}: invokes the `{name}` skill, but skills/{name}/SKILL.md does not exist")
 
-    # D2 guard: a bare references/ path resolves against the host repo, not the plugin, once installed.
+    # A bare references/ path resolves against the host repo, not the plugin, once installed.
     for path in sorted(p for d in ("skills", "agents", "commands") for p in (root / d).rglob("*.md")):
         rel, text = path.relative_to(root), path.read_text(encoding="utf-8")
         for name in sorted(set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/references/([\w./-]*\w)", text))):
@@ -138,7 +141,7 @@ def check_secret_scan():
     # git -G uses POSIX ERE: Python-only syntax would pass here and silently fail in git.
     if any(tok in pattern for tok in (r"\d", r"\s", r"\w", "(?")):
         error(r"secret scan: pattern uses \d, \s, \w or (?, which POSIX ERE (git -G) does not support")
-    rx = re.compile(pattern, re.I)
+    rx = re.compile(pattern, re.IGNORECASE)
     for sample in ("sk-" + "a1B2" * 6, "ghp_" + "a1B2c3" * 6):
         if not rx.search(sample):
             error(f"secret scan: pattern misses {sample[:6]}...")
@@ -180,7 +183,7 @@ def run_hook(script, stdin="", cwd=None, env=None, project_dir=None):
     if project_dir is not None:
         env["CLAUDE_PROJECT_DIR"] = str(project_dir)
     return subprocess.run(
-        [BASH, str(ROOT / "hooks" / script)], input=stdin, capture_output=True, text=True, cwd=cwd, env=env
+        [BASH, str(ROOT / "hooks" / script)], input=stdin, capture_output=True, text=True, cwd=cwd, env=env, check=False
     )
 
 
@@ -213,7 +216,7 @@ def check_hooks():
         if "2 unchecked" not in r.stdout or r.returncode != 0:
             error(f"stop-check.sh: expected an advisory message, got {r.stdout!r} (exit {r.returncode})")
 
-        # D1: a huge plan and todo must stay under the 10,000-character additionalContext cap
+        # A huge plan and todo must stay under the 10,000-character additionalContext cap
         # Long plan lines hit the plan char cap; short todo lines hit the 30-line todo cap.
         (tasks / "plan.md").write_text(("x" * 299 + "\n") * 100)
         (tasks / "todo.md").write_text("".join(f"- [ ] task {i}\n" for i in range(1, 5001)))
@@ -243,7 +246,7 @@ def check_hooks():
         except (ValueError, KeyError):
             error("session-start.sh: invalid JSON with long todo lines")
 
-        # D3: control characters in plan.md must not break the JSON envelope
+        # Control characters in plan.md must not break the JSON envelope
         controls = "".join(map(chr, [*range(1, 9), 11, 12, *range(14, 32)]))
         (tasks / "plan.md").write_text(f"# Plan\ncontrols {controls} here\n")
         r = run_hook("session-start.sh", cwd=tmp, env={"PATH": ""})
@@ -254,7 +257,7 @@ def check_hooks():
         except (ValueError, KeyError):
             error(f"session-start.sh: invalid JSON when plan.md has control characters: {r.stdout[-200:]!r}")
 
-        # D3: prose mentioning `- [ ]` is not an unchecked task
+        # Prose mentioning `- [ ]` is not an unchecked task
         (tasks / "todo.md").write_text("Note: explain what `- [ ]` means\n- [x] Done\n")
         r = run_hook("session-start.sh", cwd=tmp)
         try:
@@ -266,7 +269,7 @@ def check_hooks():
         if r.stdout or r.returncode != 0:
             error(f"stop-check.sh: counts prose mentioning `- [ ]`, got {r.stdout!r} (exit {r.returncode})")
 
-        # D3: tasks/ is read from CLAUDE_PROJECT_DIR, not the hook's working directory
+        # tasks/ is read from CLAUDE_PROJECT_DIR, not the hook's working directory
         (tasks / "todo.md").write_text("  - [ ] indented task\n")
         sub = Path(tmp, "sub")
         sub.mkdir()
@@ -280,10 +283,14 @@ def check_hooks():
         if "1 unchecked" not in r.stdout or r.returncode != 0:
             error(f"stop-check.sh: does not read tasks/ from CLAUDE_PROJECT_DIR, got {r.stdout!r}")
 
-    brief = (ROOT / "hooks" / "principles-brief.md").read_text() if (ROOT / "hooks" / "principles-brief.md").exists() else ""
+    brief = (
+        (ROOT / "hooks" / "principles-brief.md").read_text()
+        if (ROOT / "hooks" / "principles-brief.md").exists()
+        else ""
+    )
     if len(brief) > 1500:
         error(f"hooks/principles-brief.md: {len(brief)} characters, limit 1500")
-    for heading in re.findall(r"^## \d+\. .+$", (ROOT / "CLAUDE.md").read_text(), re.M):
+    for heading in re.findall(r"^## \d+\. .+$", (ROOT / "CLAUDE.md").read_text(), re.MULTILINE):
         if heading not in brief:
             error(f"hooks/principles-brief.md: missing CLAUDE.md heading {heading!r}")
 
@@ -311,6 +318,8 @@ def check_hooks():
         'git config "core.hooksPath" /dev/null',
         "git commit -m x -n; echo hi",
         "git commit -m x \\\n-n",
+        # ~300 KB with git at the end: every stage, the word scan included, must stay linear on bash 3.2
+        "cat <<'EOF'\n" + 'echo "line" \\ done\n' * 15000 + "EOF\ngit commit -n -m x",
     ]
     allowed = [
         "git commit -m 'fix: handle empty input'",
@@ -324,11 +333,12 @@ def check_hooks():
         "git commit -m x && git log -n 5",
         "git config core.hooksPath 2>/dev/null",
         "cat <<'EOF'\n" + 'echo "line" \\ done\n' * 15000 + "EOF",  # ~300 KB without git: extraction must stay linear
+        "git status && echo '" + "f(x) " * 60000 + "'",  # ~300 KB of brackets in one quoted word
     ]
     for cmd in blocked + allowed:
         payload = {"tool_name": "Bash", "tool_input": {"command": cmd}}
         if cmd == 'grep -rn -- "--no-verify" .':
-            # D3: only tool_input.command counts, not cwd or description
+            # Only tool_input.command counts, not cwd or description
             payload["cwd"] = "/home/u/github/app"
             payload["tool_input"]["description"] = "Find scripts that commit with --no-verify"
         want = 2 if cmd in blocked else 0
@@ -352,8 +362,10 @@ def main():
         print(f"\n{len(errors)} problem(s).")
         return 1
     skills = len(list((ROOT / "skills").iterdir()))
-    print(f"OK: {skills} skills, {len(list((ROOT / 'commands').glob('*.md')))} commands, "
-          f"{len(list((ROOT / 'agents').glob('*.md')))} agents, hooks tested.")
+    print(
+        f"OK: {skills} skills, {len(list((ROOT / 'commands').glob('*.md')))} commands, "
+        f"{len(list((ROOT / 'agents').glob('*.md')))} agents, hooks tested."
+    )
     return 0
 
 

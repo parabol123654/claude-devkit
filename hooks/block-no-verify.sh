@@ -4,6 +4,8 @@
 # Text-based on purpose: it stops the common mistake, not a determined evasion
 # (a flag assembled from variables gets through), and `--no-verify`, `-n` or `core.hooksPath` inside a commit message is still blocked.
 set -uo pipefail
+# Byte semantics: string lengths and slices stay cheap in bash 3.2, and every character matched below is ASCII.
+LC_ALL=C
 input=""
 IFS= read -r -d '' input || true
 
@@ -27,25 +29,46 @@ while [[ $rest == *'"command"'* ]]; do
 done
 [[ $found ]] || exit 0
 
-# read -d splits at each `"` in one pass; slicing $rest per quote would be quadratic.
-cmd="" closed="" chunk=""
+# read -d splits at each `"` in one pass; slicing $rest per quote would be quadratic, and so would
+# appending each chunk to a growing string, so this counts the length and slices once.
+len=0 closed="" chunk=""
 while IFS= read -r -d '"' chunk; do
-  cmd+=$chunk
   k=${#chunk} slashes=0
-  while ((k > 0)) && [[ ${chunk:k-1:1} == '\' ]]; do k=$((k - 1)) slashes=$((slashes + 1)); done
-  if ((slashes % 2 == 0)); then closed=1; break; fi
-  cmd+='"'
+  while ((k > 0)) && [[ ${chunk:k-1:1} == "\\" ]]; do k=$((k - 1)) slashes=$((slashes + 1)); done
+  if ((slashes % 2 == 0)); then len=$((len + ${#chunk})) closed=1; break; fi
+  len=$((len + ${#chunk} + 1))
 done <<< "$rest"
-[[ $closed ]] || cmd+=$chunk
-# A line continuation joins words; other escaped newlines separate commands; escaped tabs separate words.
-cmd=${cmd//'\\\n'/ }
-cmd=${cmd//\\n/ ; }
-cmd=${cmd//\\t/ }
-# Quotes and brackets become spaces, so quoted, `bash -c "..."` and `(...)`/`$(...)` forms split into words.
-cmd=${cmd//\\\"/ }
-cmd=${cmd//[\'()]/ }
-
+if [[ $closed ]]; then cmd=${rest:0:len}; else cmd=$rest; fi
+# The rewrites below only turn characters into spaces and `;`, so they cannot create "git".
 case "$cmd" in *git*) ;; *) exit 0 ;; esac
+
+# Rewrite the JSON escapes. Bash 3.2 (macOS) pays for every ${cmd//pat/rep} match with the length of
+# the rest of the string, so this walks the pieces between backslashes once instead. At the end of a
+# run of backslashes, `\\\n` (a line continuation) joins words, `\n` separates commands, `\t` separates
+# words, and `\"` becomes a space so quoted and `bash -c "..."` forms split into words.
+# shellcheck disable=SC2141  # splitting at each backslash is the point
+IFS="\\" read -r -d '' -a t <<< "$cmd"
+out=${t[0]-} buf="" run="" n=0
+for p in "${t[@]:1}"; do
+  run+="\\"
+  [[ $p ]] || continue
+  c=${p:0:1} p=${p:1}
+  case $c in
+    n) if ((${#run} >= 3)); then buf+="${run:3} $p"; else buf+="${run:1} ; $p"; fi ;;
+    t|'"') buf+="${run:1} $p" ;;
+    *) buf+="$run$c$p" ;;
+  esac
+  run=""
+  # Appending to a long string copies it, so pieces are batched.
+  n=$((n + 1))
+  ((n % 256)) || { out+=$buf; buf=""; }
+done
+out+=$buf$run
+# Single quotes and brackets become spaces, so `bash -c '...'` and `(...)`/`$(...)` forms split into words.
+# Splitting on them and joining with spaces is the linear form of ${out//[\'()]/ }.
+IFS="'()" read -r -d '' -a t <<< "$out"
+cmd="${t[*]-}"
+
 case "$cmd" in
   *commit*|*push*|*merge*|*rebase*|*"git am"*)
     case "$cmd" in
@@ -54,43 +77,48 @@ case "$cmd" in
     esac ;;
 esac
 
-IFS=$' \t\n' read -ra t <<< "$cmd"
-n=${#t[@]}
 is_sep() { [[ $1 == '&&' || $1 == '||' || $1 == ';' || $1 == '|' ]]; }
 short_n='^-[A-Za-z]*n[A-Za-z]*$'
 # Git config keys are case-insensitive; a glob instead of ${x,,} keeps bash 3.2 (macOS) working.
 hp='[Cc][Oo][Rr][Ee].[Hh][Oo][Oo][Kk][Ss][Pp][Aa][Tt][Hh]'
 
-for ((i = 0; i < n; i++)); do
-  [[ ${t[i]} == git || ${t[i]} == */git ]] || continue
-  j=$((i + 1))
-  while ((j < n)) && [[ ${t[j]} == -* ]]; do
-    case "${t[j]}" in
+# check_git <words after git>. Bash 3.2 walks an array from its start on every ${t[i]} and counts the
+# arguments on every $#, so the words are walked with shift and tested with ${1+x}.
+check_git() {
+  while [[ ${1+x} && $1 == -* ]]; do
+    case "$1" in
       -c|-C|--git-dir|--work-tree|--namespace|--config-env)
-        x=${t[j + 1]-}
-        [[ (${t[j]} == -c || ${t[j]} == --config-env) && $x == $hp=* ]] && block "core.hooksPath override"
-        j=$((j + 2)) ;;
+        [[ ($1 == -c || $1 == --config-env) && ${2-} == $hp=* ]] && block "core.hooksPath override"
+        shift
+        [[ ${1+x} ]] && shift ;;
       *)
-        [[ ${t[j]} == --config-env=$hp=* ]] && block "core.hooksPath override"
-        j=$((j + 1)) ;;
+        [[ $1 == --config-env=$hp=* ]] && block "core.hooksPath override"
+        shift ;;
     esac
   done
-  sub=${t[j]-}
-  if [[ $sub == config ]]; then
-    k=$((j + 1))
-    case "${t[k]-}" in --global|--local|--system|--worktree) k=$((k + 1)) ;; esac
-    x=${t[k]-} v=${t[k + 1]-}
-    # A redirect such as 2>/dev/null is not a value.
-    if [[ $x == $hp && -n $v && $v != [0-9]*'>'* && $v != '>'* ]] && ! is_sep "$v"; then
+  if [[ ${1-} == config ]]; then
+    shift
+    case "${1-}" in --global|--local|--system|--worktree) shift ;; esac
+    # A redirect such as 2>/dev/null is not a value. $hp is a glob on purpose.
+    # shellcheck disable=SC2053
+    if [[ ${1-} == $hp && -n ${2-} && $2 != [0-9]*'>'* && $2 != '>'* ]] && ! is_sep "$2"; then
       block "core.hooksPath override"
     fi
-  elif [[ $sub == commit ]]; then
-    for ((k = j + 1; k < n; k++)); do
-      is_sep "${t[k]}" && break
-      tok=${t[k]%;}
+  elif [[ ${1-} == commit ]]; then
+    shift
+    for w; do
+      is_sep "$w" && break
+      tok=${w%;}
       [[ $tok == -n || $tok =~ $short_n ]] && block "commit -n"
-      [[ ${t[k]} == *';' ]] && break
+      [[ $w == *';' ]] && break
     done
   fi
+}
+
+IFS=$' \t\n' read -ra t <<< "$cmd"
+i=0
+for w in "${t[@]-}"; do
+  i=$((i + 1))
+  if [[ $w == git || $w == */git ]]; then check_git "${t[@]:i}"; fi
 done
 exit 0

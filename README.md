@@ -30,6 +30,8 @@ It is a curated, condensed distillation of thirteen popular agent-skill reposito
 /plugin install devkit@claude-devkit
 ```
 
+Check the installed version with `claude plugin details devkit@claude-devkit`, and update with `claude plugin update devkit@claude-devkit`.
+
 **From a local clone:**
 
 ```bash
@@ -41,7 +43,7 @@ claude --plugin-dir ./claude-devkit
 
 **Other agents** (Cursor, Codex, Copilot, Windsurf): copy `AGENTS.md` into your project root. Agents that support the Agent Skills format can load `skills/` directly.
 
-The hooks need `bash` and nothing else: no `jq`, no Python.
+The hooks need `bash` 3.2 or later (3.2 is what macOS ships) and nothing else: no `jq`, no Python.
 
 ## Workflow
 
@@ -147,7 +149,7 @@ claude-devkit adapts ideas and wording from:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Run `python3 scripts/validate.py` before opening a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run `python3 scripts/validate.py` before opening a pull request. Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 

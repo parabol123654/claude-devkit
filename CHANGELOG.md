@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 - Plugin icon (`.claude-plugin/icon.png`) for the plugin directory listing.
+- `SECURITY.md` and `CODE_OF_CONDUCT.md`.
+
+### Fixed
+- The block-no-verify hook now runs in time linear in the command's length on bash 3.2, the version macOS ships. Before, an 11 KB command took 11 seconds, past the hook's 5-second timeout, and a 300 KB one took more than 10 minutes.
 
 ## [1.3.0] - 2026-12-03
 
@@ -51,3 +55,6 @@ First public release.
 
 ### Added
 - Initial plugin: 12 skills, 10 commands, 3 agents, a SessionStart hook, the Definition of Done and a security checklist.
+
+[Unreleased]: https://github.com/parabol123654/claude-devkit/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/parabol123654/claude-devkit/releases/tag/v1.3.0
