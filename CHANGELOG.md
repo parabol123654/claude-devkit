@@ -7,6 +7,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ### Added
 - Plugin icon (`.claude-plugin/icon.png`) for the plugin directory listing.
 
+### Fixed
+- The block-no-verify hook now runs in time linear in the command's length on bash 3.2, the version macOS ships. Before, an 11 KB command took 11 seconds, past the hook's 5-second timeout, and a 300 KB one took more than 10 minutes.
+
 ## [1.3.0] - 2026-12-03
 
 ### Fixed

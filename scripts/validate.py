@@ -311,6 +311,8 @@ def check_hooks():
         'git config "core.hooksPath" /dev/null',
         "git commit -m x -n; echo hi",
         "git commit -m x \\\n-n",
+        # ~300 KB with git at the end: every stage, the word scan included, must stay linear on bash 3.2
+        "cat <<'EOF'\n" + 'echo "line" \\ done\n' * 15000 + "EOF\ngit commit -n -m x",
     ]
     allowed = [
         "git commit -m 'fix: handle empty input'",
@@ -324,6 +326,7 @@ def check_hooks():
         "git commit -m x && git log -n 5",
         "git config core.hooksPath 2>/dev/null",
         "cat <<'EOF'\n" + 'echo "line" \\ done\n' * 15000 + "EOF",  # ~300 KB without git: extraction must stay linear
+        "git status && echo '" + "f(x) " * 60000 + "'",  # ~300 KB of brackets in one quoted word
     ]
     for cmd in blocked + allowed:
         payload = {"tool_name": "Bash", "tool_input": {"command": cmd}}
