@@ -81,6 +81,8 @@ if [ -n "$PLAN_CTX" ]; then
 fi
 
 escape_json "$CTX"
+# The one caller passes a literal format string.
+# shellcheck disable=SC2059
 emit() { trap '' PIPE; printf "$@" 2>/dev/null || true; }
 emit '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$ESCAPED"
 exit 0
