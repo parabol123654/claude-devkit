@@ -15,7 +15,7 @@ It is a curated, condensed distillation of thirteen popular agent-skill reposito
 | Part | Count | What it does |
 |---|---|---|
 | `CLAUDE.md` | 1 | The full principles: think before coding, smallest complete change, surgical edits, goal-driven execution, honest reporting, reply style. Every session gets a short brief of them |
-| `skills/` | 14 | Workflows the agent loads on demand, triggered by their descriptions |
+| `skills/` | 15 | Workflows the agent loads on demand, triggered by their descriptions |
 | `commands/` | 1 | `/devkit:test`; every other `/devkit:<name>` loads the skill of that name directly |
 | `agents/` | 4 | Subagents for review fan-out: code reviewer, security auditor, test engineer, design reviewer |
 | `hooks/` | 3 | Load a short principles brief and resume an active plan; block `git commit --no-verify`; remind about unfinished tasks |
@@ -88,6 +88,7 @@ If a built-in command shares a name (such as `/review`), use the namespaced form
 | `ship` | A production deploy, a rollout, an incident |
 | `compound` | A bug or surprise that corrected a wrong belief about the system |
 | `debt` | "What shortcuts did we defer?" |
+| `first-principles` | The usual solution is costly or keeps failing; a request arrives as a ready-made solution; "rethink this" |
 
 ## Core principles
 

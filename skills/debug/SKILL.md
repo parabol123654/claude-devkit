@@ -89,7 +89,8 @@ Focused test → full suite → build → the original scenario at runtime, with
 ```
 Attempt 1: diagnose and fix the root cause
 Attempt 2: a different approach. Never repeat the exact same failing action.
-Attempt 3: broader rethink: question the assumptions, the plan, the architecture
+Attempt 3: broader rethink: question the assumptions, the plan, the architecture.
+  Invoke the `first-principles` skill.
 After 3 failed attempts, or 3 turns of "still broken": stop iterating on code.
   Name the assumption every attempt relied on. Ask the user one diagnostic question.
   Report what you tried and the exact error.
