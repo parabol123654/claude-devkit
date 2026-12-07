@@ -4,6 +4,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- `first-principles` skill: separates facts and user decisions from assumptions and conventions, checks each assumption, and rebuilds two or three approaches from what is left. The `debug` skill's third attempt and the `principles` routing point to it.
+
 ## [1.3.1] - 2026-12-07
 
 ### Added

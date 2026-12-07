@@ -17,6 +17,7 @@ Task arrives
     ├── Spec or plan written, not yet built? ───────→ design-review
     ├── Implementing a task or feature? ────────────→ build   (TDD + thin slices)
     ├── Something broke, test fails, bug report? ───→ debug
+    ├── Usual approach costly, or stuck? ───────────→ first-principles
     ├── "Review this" / before merge? ─────────────→ review
     ├── "Audit the repo" / inherited codebase? ─────→ audit
     ├── Code works but is heavier than needed? ─────→ simplify
