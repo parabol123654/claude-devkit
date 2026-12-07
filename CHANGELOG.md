@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-07
+
 ### Added
 - Plugin icon (`.claude-plugin/icon.png`) for the plugin directory listing.
 - `SECURITY.md` and `CODE_OF_CONDUCT.md`.
@@ -56,5 +58,6 @@ First public release.
 ### Added
 - Initial plugin: 12 skills, 10 commands, 3 agents, a SessionStart hook, the Definition of Done and a security checklist.
 
-[Unreleased]: https://github.com/parabol123654/claude-devkit/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/parabol123654/claude-devkit/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/parabol123654/claude-devkit/releases/tag/v1.3.1
 [1.3.0]: https://github.com/parabol123654/claude-devkit/releases/tag/v1.3.0

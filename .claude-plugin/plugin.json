@@ -1,6 +1,6 @@
 {
   "name": "devkit",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "A lean engineering workflow for Claude Code: spec, plan, design review, TDD build, debug, review, simplify, commit, ship, and capture lessons.",
   "author": {
     "name": "Manh Nguyen"
